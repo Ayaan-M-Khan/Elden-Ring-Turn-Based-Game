@@ -41,6 +41,7 @@ import os
 import random
 import time
 import json
+import math
 import storyline
 
 # Function delay(delay_time)
@@ -128,14 +129,59 @@ def save_game(area_index):
 #   POST: Returns the parsed save dict on success, or None if file is missing /
 #         unreadable.
 def load_game():
-    if not os.path.exists(SAVE_FILE):
-        return None
     try:
-        with open(SAVE_FILE, "r") as f:
-            return json.load(f)
-    except (json.JSONDecodeError, KeyError):
-        print("Warning: save file is corrupt and will be ignored.")
+        with open(SAVE_FILE, "r", encoding="utf-8") as save_file:
+            data = json.load(save_file)
+    except FileNotFoundError:
         return None
+    except (OSError, ValueError):
+        print("Warning: the save file could not be read. Starting a new game.")
+        return None
+
+    if not valid_save(data):
+        print("Warning: the save file has invalid or missing data. Starting a new game.")
+        return None
+    return data
+
+
+def valid_save(data):
+    def has_numbers(record, fields):
+        return isinstance(record, dict) and all(
+            type(record.get(field)) in (int, float) and math.isfinite(record[field])
+            for field in fields
+        )
+
+    player_fields = (
+        "health", "max_health", "runes", "defense", "speed", "accuracy",
+        "crit_chance", "crit_damage", "heal_cooldown_remaining", "special_attack_cooldown",
+    )
+    if not has_numbers(data, player_fields) or not isinstance(data.get("name"), str):
+        return False
+    area_index = data.get("area_index")
+    if type(area_index) is not int or not 0 <= area_index < len(storyline.AREAS):
+        return False
+
+    weapons = data.get("weapons")
+    weapon_fields = (
+        "attack_power", "speed", "accuracy", "crit_chance", "crit_damage",
+        "special_attack_damage", "cost",
+    )
+    if not isinstance(weapons, list) or not weapons or not all(
+        has_numbers(weapon, weapon_fields)
+        and isinstance(weapon.get("name"), str)
+        and isinstance(weapon.get("special_attack_name"), str)
+        for weapon in weapons
+    ):
+        return False
+
+    armor = data.get("armor")
+    flask = data.get("flask")
+    return (
+        has_numbers(armor, ("defense", "speed", "crit_chance", "crit_damage", "cost"))
+        and isinstance(armor.get("name"), str)
+        and has_numbers(flask, ("heal_amount", "heal_quantity"))
+        and isinstance(flask.get("heal_name"), str)
+    )
 
 
 # Function restore_from_save(data)

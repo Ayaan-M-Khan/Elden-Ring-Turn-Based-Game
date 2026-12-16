@@ -607,6 +607,8 @@ def ending_choice():
 #     4. If ending flag set, call ending_choice() and return
 #     5. Otherwise print rest text, refill flasks, restore health, open shop
 def story_loop(start_index=0):
+    global equipped_armor
+
     # PRE:  hero, heal_stash, equipped_armor, storyline.AREAS are all initialized globals;
     #       hero.health > 0 at the start of the call;
     #       start_index is the index into storyline.AREAS to resume from (default 0).
@@ -664,7 +666,7 @@ def story_loop(start_index=0):
             prompt(area["rest_text"])
             hero.health = hero.max_health
             input("\nPress Enter to continue...")
-            storyline.shop()
+            equipped_armor = storyline.shop(hero, weapon_stash, heal_stash[0], equipped_armor)
             # Save after the shop so purchased gear is persisted
             save_game(area_index + 1)
 
@@ -861,4 +863,3 @@ elif fight:
         )
         delay(6)
         story_loop(start_index=0)
-

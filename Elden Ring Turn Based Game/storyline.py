@@ -1260,32 +1260,15 @@ def runesReward(enemy_type):
     print(f"\nYou gained {earned} runes!")
     print(f"Total runes: {main.hero.runes}")
 
-# Function shop()
-#   Loop forever (until player chooses "leave")
-#     Clear the screen and print the shop header with hero's current rune count
-#     Prompt the player for a choice: "weapon", "armor", "flask", or "leave"
-#     If choice is "weapon": show weapons, prompt name, buy if affordable
-#     If choice is "armor": show armor, prompt name, buy if affordable
-#     If choice is "flask": show flask cost (200 runes each, max 12),
-#       buy one flask charge if affordable and not already at max
-#     If choice is "leave": break
-#     Else: print error
-def shop():
-    import main
-    # PRE:  hero is a global player object with runes attribute;
-    #       weapon_storage, armor_storage are non-empty lists;
-    #       heal_stash[0] is the player's flask object;
-    #       equipped_armor is a global armor object that can be reassigned
-    # POST: Player buys items until they choose "leave";
-    #       runes decremented accordingly; equipped_armor or stash updated
-    global equipped_armor
+def shop(hero, weapon_stash, flask, equipped_armor):
+    """Update the current player's supplies and return the equipped armor."""
     while True:
         clear()
         print("=" * 40)
         print("       THE ROUNDTABLE HOLD")
         print("=" * 40)
-        print(f"Runes held: {main.hero.runes}")
-        print(f"Flasks:     {main.heal_stash[0].heal_quantity}/12")
+        print(f"Runes held: {hero.runes}")
+        print(f"Flasks:     {flask.heal_quantity}/12")
 
         print("\nHewg hammers away at a blunt blade, the rhythm echoing through the hall.")
 
@@ -1306,12 +1289,12 @@ def shop():
             match = next((w for w in weapon_storage if w.name.lower() == weapon_choice.lower() and w.cost > 0), None)
             if match is None:
                 print("Weapon not found.")
-            elif main.hero.runes < match.cost:
-                print(f"Not enough runes! You need {match.cost} but have {main.hero.runes}.")
+            elif hero.runes < match.cost:
+                print(f"Not enough runes! You need {match.cost} but have {hero.runes}.")
             else:
-                main.hero.runes -= match.cost
-                main.weapon_stash.append(match)
-                print(f"You bought {match.name}! Runes remaining: {main.hero.runes}")
+                hero.runes -= match.cost
+                weapon_stash.append(match)
+                print(f"You bought {match.name}! Runes remaining: {hero.runes}")
             delay(3)
 
         elif choice == "armor":
@@ -1326,29 +1309,28 @@ def shop():
             match = next((a for a in armor_storage if a.name.lower() == armor_choice.lower() and a.cost > 0), None)
             if match is None:
                 print("Armor not found.")
-            elif main.hero.runes < match.cost:
-                print(f"Not enough runes! You need {match.cost} but have {main.hero.runes}.")
+            elif hero.runes < match.cost:
+                print(f"Not enough runes! You need {match.cost} but have {hero.runes}.")
             else:
-                main.hero.runes -= match.cost
-                main.equipped_armor = match
-                print(f"You equipped {match.name}! Runes remaining: {main.hero.runes}")
+                hero.runes -= match.cost
+                equipped_armor = match
+                print(f"You equipped {match.name}! Runes remaining: {hero.runes}")
             delay(3)
 
         elif choice == "flask":
-            flask = main.heal_stash[0]
             flask_cost = 200
             if flask.heal_quantity >= 12:
                 print(f"\nYour flasks are already full! ({flask.heal_quantity}/12)")
-            elif main.hero.runes < flask_cost:
+            elif hero.runes < flask_cost:
                 print(f"\nNot enough runes! A flask charge costs {flask_cost} runes.")
             else:
-                main.hero.runes -= flask_cost
+                hero.runes -= flask_cost
                 flask.heal_quantity += 1
-                print(f"\nFlask refilled! ({flask.heal_quantity}/12)  Runes remaining: {main.hero.runes}")
+                print(f"\nFlask refilled! ({flask.heal_quantity}/12)  Runes remaining: {hero.runes}")
             delay(3)
 
         elif choice == "leave":
-            break
+            return equipped_armor
         else:
             print("Please choose 'weapon', 'armor', 'flask', or 'leave'.")
 

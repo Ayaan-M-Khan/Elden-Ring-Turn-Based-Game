@@ -1,8 +1,8 @@
 # Elden Ring Turn-Based Game
 
-The project version is in [VERSION](VERSION).
-
 An earlier Python terminal RPG project inspired by Elden Ring. Choose a character class, fight turn-based encounters, and spend runes on gear and supplies between areas.
+
+[Source release v0.1.0](https://github.com/Ayaan-M-Khan/Elden-Ring-Turn-Based-Game/releases/tag/v0.1.0) · [Version file](VERSION)
 
 ## Run locally
 
